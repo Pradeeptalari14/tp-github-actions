@@ -4,9 +4,13 @@ on:
   schedule: [{ cron: "0 2 * * *" }]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   db-backup:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
     - name: Backup PostgreSQL to S3
       env:
@@ -25,10 +29,13 @@ jobs:
 
   dependency-update:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      with:
+        persist-credentials: false
     - run: npm audit --audit-level=high
-    - uses: aquasecurity/trivy-action@master
+    - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
       with:
         scan-type: fs
         scan-ref: .
